@@ -4,8 +4,8 @@ ProofReady helps you see what happened on a Windows PC. It reads the records tha
 
 There are two tools:
 
-- **PC report** checks the programs that are running now. Are they signed? Does Microsoft Defender know them as dangerous? What are they connected to?
-- **Forensic report** looks at the past: USB drives, files used on them, camera and microphone use, sign-ins, Wi-Fi and Windows events.
+- **PC report** checks the programs that are running now. Are they signed? Does Microsoft Defender say they are dangerous? Which websites are they connected to?
+- **Forensic report** looks at the past. It shows which USB drives were connected, who signed in, which programs used the camera, and much more.
 
 You don't need to install anything. It uses PowerShell 5.1, which comes with Windows. I test it on Windows 11. Each report is one HTML file on your PC. It opens without internet and is never uploaded.
 
@@ -18,13 +18,15 @@ Download this repo, open the folder and double-click a file:
 | File | What it does |
 |---|---|
 | `pc-report.bat` | Checks the running programs |
-| `forensic-report.bat` | Makes the forensic report. It asks for administrator rights and how many days to look back |
+| `forensic-report.bat` | Makes the forensic report. Click **Yes** when Windows asks, then type how many days you want to look back |
 | `update-bad-sites.bat` | Downloads the [HaGeZi](https://github.com/hagezi/dns-blocklists) lists of dangerous sites, so the PC report can compare your connections with them |
 | `usb-file-log-on.bat` / `usb-file-log-off.bat` | Tells Windows to start or stop recording files used on USB drives |
-| `forensic-settings-on.bat` / `forensic-settings-off.bat` | Starts or stops recording of started programs, scheduled tasks and website names |
+| `forensic-settings-on.bat` / `forensic-settings-off.bat` | Tells Windows to start or stop recording which programs start, which tasks run and which websites are looked up |
 | `test-warning.bat` | Starts a safe test program, so you can see what a warning looks like |
 
 The two reports don't change your Windows settings. Only the `on` and `off` files do.
+
+**New to security?** Open the LEARN tab in a report. It explains words like Tamper Protection, DNS and malware in easy English, with an example from daily life. You also find these explanations at the bottom of the pop-ups.
 
 Two guides can help you:
 
@@ -59,13 +61,13 @@ You also get a score, such as "Ready for 6 of 10 questions". The score is about 
 
 - **Events:** the script reads the Windows logs with .NET and counts the events with a little C#. This keeps it fast, even with more than 200,000 events.
 - **Camera and microphone:** Windows 11 saves each use in a small database (`CapabilityAccessManager.db`). The report reads a copy of it, and also checks the registry and the camera log.
-- **USB files:** a Windows shortcut remembers the volume number of the drive its file was on. The report uses that number, and the times the drive was connected, to find the right drive.
+- **USB files:** when you open a file, Windows saves a shortcut with the number of the drive. The report compares that number and the time with the USB drives that were connected.
 - **Programs:** the PC report checks the signature, the folder and the name of each program. It can also ask Defender to scan a file.
-- **Missing records:** if a log is off, too short or can't be read, the report tells you.
+- **Missing records:** sometimes a log is off, too short or can't be read. Then the report tells you.
 
 ## What it can't do
 
-- It doesn't replace your antivirus or a professional forensic tool. It gives you a first look at a running PC and doesn't copy the disk.
+- It doesn't replace your antivirus or a professional forensic tool. It only gives you a first look, and it doesn't copy the disk.
 - It can't show files used on USB drives before you turned that recording on. Phones and some external hard disks are not recorded at all.
 - "Read from USB" means a file was opened or copied. Windows doesn't say which one.
 - It shows that a program used the camera or microphone, but not what was seen or heard. Windows only keeps this for a few weeks.

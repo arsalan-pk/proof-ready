@@ -1,0 +1,234 @@
+[
+  {
+    "group": "Protection",
+    "word": "Microsoft Defender",
+    "find": "Defender",
+    "means": "The antivirus that comes with Windows. It checks files and programs and stops the dangerous ones it knows.",
+    "like": "A guard at the door who checks everyone who comes in.",
+    "tip": "Keep it on, unless you use another antivirus."
+  },
+  {
+    "group": "Protection",
+    "word": "Real-time protection",
+    "find": "real-time protection",
+    "means": "The part of Defender that checks files the moment you open or download them.",
+    "like": "A guard who is always awake, not one who only comes once a week.",
+    "tip": "It should be ON. If it is OFF and you did not do it, find out why."
+  },
+  {
+    "group": "Protection",
+    "word": "Tamper Protection",
+    "find": "tamper protection",
+    "means": "\"To tamper\" means to change something without permission. Tamper Protection stops other programs from turning off your antivirus.",
+    "like": "A lock on the alarm switch. A thief cannot simply turn the alarm off.",
+    "tip": "It should be ON. You find it in Windows Security, Virus & threat protection, Manage settings."
+  },
+  {
+    "group": "Protection",
+    "word": "Full scan and offline scan",
+    "find": "(full|offline) scan",
+    "means": "A full scan checks all files on your PC. An offline scan restarts the PC and checks it before Windows starts, so malware has less chance to hide.",
+    "like": "A full scan searches every room. An offline scan searches the house before anyone inside wakes up.",
+    "tip": "Save your work first. A full scan can take hours, and the offline scan restarts your PC."
+  },
+  {
+    "group": "Protection",
+    "word": "Windows Firewall",
+    "find": "firewall",
+    "means": "It decides which programs may accept connections from other devices.",
+    "like": "A gate around your house. Visitors only get in if the gate lets them.",
+    "tip": "Keep it on."
+  },
+  {
+    "group": "Protection",
+    "word": "Administrator",
+    "find": "administrators?",
+    "means": "A user or program with the power to change important parts of Windows.",
+    "like": "The person who holds the keys to every room.",
+    "tip": "When Windows asks for permission, only click Yes if you started the program and trust it."
+  },
+  {
+    "group": "Protection",
+    "word": "Signature",
+    "find": "signatures?|signed(?! in)",
+    "means": "A digital mark that shows which company made a program, and that nobody changed the file later.",
+    "like": "A closed seal on a medicine box.",
+    "tip": "A signature is a good sign, but not a promise. Some safe free programs do not have one."
+  },
+  {
+    "group": "Protection",
+    "word": "Passkey",
+    "find": "passkeys?",
+    "means": "A way to sign in to a website without a password. You use your face, fingerprint or PIN.",
+    "like": "A key that only works in your own hand.",
+    "tip": "Passkeys are safer than passwords, because a fake website cannot use them."
+  },
+  {
+    "group": "Dangers",
+    "word": "Malware",
+    "find": "malware",
+    "means": "Any program made to do harm. Viruses, spyware and programs that lock your files are all malware.",
+    "like": "\"Illness\" is the general word, and flu is one kind. Malware is the general word, and a virus is one kind.",
+    "tip": "If your antivirus finds malware, let it remove it and then run a full scan."
+  },
+  {
+    "group": "Dangers",
+    "word": "Crack and keygen",
+    "find": "cracks?|keygens?",
+    "means": "Tools that unlock paid programs without paying. They often have malware inside.",
+    "like": "A free key from a stranger. You do not know who else has a copy.",
+    "tip": "Do not open them. Use a free program instead, such as LibreOffice or GIMP."
+  },
+  {
+    "group": "Dangers",
+    "word": "Threat",
+    "find": "threats?",
+    "means": "The word Defender uses for something that may harm your PC.",
+    "like": "A warning sign on the road. Slow down and look.",
+    "tip": "Open Windows Security, Protection history, to see what it found and what it did."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Event",
+    "find": "events?",
+    "means": "One note that Windows writes when something happens, such as a sign-in or an error. Each kind of event has a number.",
+    "like": "One line in a diary.",
+    "tip": "Do not worry about red ERROR events. Every PC has them."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Log",
+    "find": "logs?",
+    "means": "The place where Windows keeps its events. When a log is full, Windows deletes the oldest ones.",
+    "like": "A diary with a fixed number of pages. To write a new page, you tear out the oldest one.",
+    "tip": "A bigger log keeps more days. See the settings guide."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Security log",
+    "find": "security log",
+    "means": "The log for sign-ins, accounts and used files. Only an administrator can read it.",
+    "like": "The visitor book at the front desk.",
+    "tip": "Run the forensic report as administrator, or this part stays empty."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Forensic",
+    "find": "forensics?",
+    "means": "Finding out what happened by looking at the traces that are left.",
+    "like": "A detective who looks at footprints after a break-in.",
+    "tip": "Look first, and do not delete anything until you are finished."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Registry",
+    "find": "registry",
+    "means": "A big list where Windows and programs save their settings.",
+    "like": "The settings book of your PC.",
+    "tip": "Do not change it by hand unless you know exactly what the setting does."
+  },
+  {
+    "group": "What Windows records",
+    "word": "Crash",
+    "find": "crash(es|ed)?|stopped responding",
+    "means": "A program or Windows stops suddenly because something went wrong.",
+    "like": "A car that stops in the middle of the road.",
+    "tip": "Once is normal. If it happens often, update the program and Windows."
+  },
+  {
+    "group": "Programs",
+    "word": "Service",
+    "find": "services?",
+    "means": "A program that works in the background without a window. Many start together with Windows.",
+    "like": "The people who keep the water and power running. You do not see them, but you need them.",
+    "tip": "Most services belong to Windows. Check a new one if you do not know its name."
+  },
+  {
+    "group": "Programs",
+    "word": "Driver",
+    "find": "drivers?",
+    "means": "A small program that helps Windows use a device, such as a printer or a Wi-Fi card.",
+    "like": "A translator between Windows and the device.",
+    "tip": "Get drivers from Windows Update or from the maker of the device."
+  },
+  {
+    "group": "Programs",
+    "word": "Scheduled task",
+    "find": "scheduled tasks?|task scheduler",
+    "means": "A job that Windows starts by itself, for example every day or each time you sign in.",
+    "like": "An alarm clock for programs.",
+    "tip": "Many are normal, such as updates. Malware can use them too, so check names you do not know."
+  },
+  {
+    "group": "Programs",
+    "word": "PowerShell and Terminal",
+    "find": "powershell|terminal",
+    "means": "Apps where you type commands instead of clicking buttons.",
+    "like": "Giving your PC a written order.",
+    "tip": "Never paste a command from a website or message if you do not know what it does."
+  },
+  {
+    "group": "Programs",
+    "word": "Temporary folder",
+    "find": "temp(orary)? folder|temporary, download",
+    "means": "A folder where programs keep files for a short time.",
+    "like": "A table where you leave things you will soon throw away.",
+    "tip": "Installers use it for a moment. A program that always runs from there is unusual."
+  },
+  {
+    "group": "Programs",
+    "word": "CPU and memory",
+    "find": "cpu|memory",
+    "means": "The CPU does the work. Memory holds the things your PC is using right now.",
+    "like": "The CPU is the cook, and memory is the kitchen table. When the table is full, everything gets slow.",
+    "tip": "If your PC is slow, close the programs that use the most memory."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "IP address",
+    "find": "ip address(es)?|ipv[46]|address(es)?",
+    "means": "The number of a device or website on a network. IPv4 looks like 192.0.2.1. IPv6 is longer and has colons.",
+    "like": "The address of a house, so the letter arrives at the right place.",
+    "tip": "A strange number is not bad by itself. Many websites share one address."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "DNS",
+    "find": "dns",
+    "means": "It finds the number (IP address) that belongs to a website name.",
+    "like": "The contact list in your phone. You choose a name, and the phone finds the number.",
+    "tip": "These records show which sites your PC looked up, so they are private."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "Open port",
+    "find": "(open )?ports?|open doors?",
+    "means": "A numbered door that a program uses to wait for connections from other devices.",
+    "like": "A door with a number on it. Someone inside is waiting for visitors.",
+    "tip": "Many belong to Windows. Look for programs you do not know."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "Gateway",
+    "find": "gateway|router",
+    "means": "The device that connects your home to the internet. It is usually your Wi-Fi router.",
+    "like": "The front gate. Everything that goes in or out passes through it.",
+    "tip": "Change the password that came with your router."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "Remote Desktop",
+    "find": "remote desktop",
+    "means": "It lets someone see and use this PC from another device.",
+    "like": "Someone else sitting at your desk, but from far away.",
+    "tip": "Leave it off if you do not use it. Never give control to a stranger who calls you."
+  },
+  {
+    "group": "Internet and devices",
+    "word": "VPN",
+    "find": "vpn",
+    "means": "It sends your internet traffic through a protected connection to another server first.",
+    "like": "A closed tunnel between you and that server.",
+    "tip": "The VPN company may see which sites you visit, so choose one you trust."
+  }
+]

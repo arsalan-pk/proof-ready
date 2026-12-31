@@ -144,8 +144,14 @@ function Join-CameraEvents($Events) {
     foreach ($time in $open.Values) { [pscustomobject]@{ Start = $time; Stop = $null } }
 }
 
+# From when is the history complete? Windows can keep the last use of a program longer than its other uses,
+# so the newest use of each program does not count here.
+function Get-HistoryStart($Uses) {
+    $older = @($Uses | Where-Object From -eq 'history' | Group-Object App | ForEach-Object { $_.Group | Sort-Object Start -Descending | Select-Object -Skip 1 })
+    $older | Sort-Object Start | Select-Object -First 1 -ExpandProperty Start
+}
 # Which program had the camera on? Windows names it only sometimes, so other traces of the same moment are used too.
-function Get-CameraClue($Picture, $CameraUses, $MicUses, $AppStarts, $MayUse) {
+function Get-CameraClue($Picture, $CameraUses, $MicUses, $AppStarts, $MayUse, $MicSince) {
     $from = $Picture.Start; $to = if ($Picture.Stop) { $Picture.Stop } else { $Picture.Start }
     $during = { -not $_.Blocked -and $_.Start -le $to.AddSeconds(5) -and $(if ($_.Stop) { $_.Stop } else { $_.Start }) -ge $from.AddSeconds(-5) }
     $apps = @($CameraUses | Where-Object $during | ForEach-Object { Get-AppShort $_.App } | Select-Object -Unique)
@@ -154,7 +160,7 @@ function Get-CameraClue($Picture, $CameraUses, $MicUses, $AppStarts, $MayUse) {
     if ($started) { return [pscustomobject]@{ App = "Probably $($started -join ', ')"; How = 'It started at that moment and may use the camera' } }
     $mic = @($MicUses | Where-Object $during | ForEach-Object { Get-AppShort $_.App } | Select-Object -Unique)
     if ($mic) { return [pscustomobject]@{ App = "Possibly $($mic -join ', ')"; How = 'It used the microphone at the same time' } }
-    [pscustomobject]@{ App = 'Not known'; How = 'No trace found' }
+    [pscustomobject]@{ App = 'Not known'; How = $(if (-not $MicSince -or $from -lt $MicSince) { 'We could not find it. There is no microphone history for this time' } else { 'We could not find it. No program used the microphone at that time' }) }
 }
 
 # ---- readiness: what could this PC prove? ----
@@ -171,7 +177,7 @@ function Get-Readiness($State, $Since, $Now) {
     if (-not $Since) { return [pscustomobject]@{ Answer = 'PARTLY'; Text = 'Recording is on, but nothing is recorded yet' } }
     $age = [int][Math]::Floor(($Now - $Since).TotalDays)
     $text = "since $($Since.ToString('yyyy-MM-dd HH:mm')) ($(if ($age -lt 1) { 'less than a day' } elseif ($age -eq 1) { '1 day' } else { "$age days" }))"
-    if ($State -eq 'partly') { return [pscustomobject]@{ Answer = 'PARTLY'; Text = "Only a part is recorded, $text" } }
+    if ($State -eq 'partly') { return [pscustomobject]@{ Answer = 'PARTLY'; Text = "Windows only records some of this, $text" } }
     [pscustomobject]@{ Answer = $(if ($age -ge $ReadyDays) { 'YES' } else { 'PARTLY' }); Text = "Recorded $text" }
 }
 
@@ -252,7 +258,7 @@ $audit = 'Microsoft-Windows-Security-Auditing'; $av = 'Microsoft-Windows-Windows
 $meaning = @{
     "$audit|4624" = 'Someone or something signed in. Most of these are Windows services.'
     "$audit|4625" = 'A sign-in failed, maybe because of a wrong password. Click to see which program tried. Browsers often do this by themselves.'
-    "$audit|4634" = 'A sign-in session ended.'
+    "$audit|4634" = 'Someone or something signed out.'
     "$audit|4647" = 'A user signed out.'
     "$audit|4648" = 'A program signed in with a user name and password that someone gave it.'
     "$audit|4672" = 'Someone or something got administrator rights. Windows does this all the time.'
@@ -265,7 +271,7 @@ $meaning = @{
     "$audit|4726" = 'A user account was deleted.'
     "$audit|4732" = 'An account was added to a group, for example Administrators.'
     "$audit|4740" = 'An account was locked because of too many wrong passwords.'
-    "$audit|4663" = 'A file or other object was used. The USB file log writes these.'
+    "$audit|4663" = 'A program used a file. You see these events when the USB file log is on.'
     "$audit|4798" = 'A program checked which groups a user is in. This is usually normal.'
     "$audit|4799" = 'A program checked who is in a group. This is usually normal.'
     "$audit|5379" = 'A program read saved passwords in Credential Manager. Browsers and Windows do this often.'
@@ -274,12 +280,12 @@ $meaning = @{
     'Service Control Manager|7045' = 'A new service was installed. This is normal when you install a program or driver.'
     'Service Control Manager|7034' = 'A service stopped unexpectedly.'
     'Service Control Manager|7031' = 'A service stopped unexpectedly, and Windows started it again.'
-    'Service Control Manager|7040' = 'The start setting of a service was changed.'
+    'Service Control Manager|7040' = 'Someone or something changed how a service starts.'
     "$av|1116" = 'Microsoft Defender found malware or unwanted software.'
     "$av|1117" = 'Microsoft Defender blocked or removed malware or unwanted software.'
-    "$av|1118" = 'Microsoft Defender could not deal with a threat.'
-    "$av|1119" = 'Microsoft Defender had a serious problem dealing with a threat.'
-    "$av|5001" = 'Real-time protection of Microsoft Defender was turned off.'
+    "$av|1118" = 'Microsoft Defender found a threat but could not remove it. Run a full scan.'
+    "$av|1119" = 'Microsoft Defender found a threat but had a serious problem removing it. Run a full scan.'
+    "$av|5001" = 'Someone or something turned off the real-time protection of Microsoft Defender.'
     "$av|5007" = 'A Microsoft Defender setting changed. This is often just an update.'
     "$av|5013" = 'Tamper Protection blocked a change to Microsoft Defender.'
     'Microsoft-Windows-Kernel-Power|41' = 'The PC did not shut down properly. Maybe it crashed, the power went out, or someone held the power button.'
@@ -287,8 +293,8 @@ $meaning = @{
     'Microsoft-Windows-Power-Troubleshooter|1' = 'The PC woke up from sleep.'
     'User32|1074' = 'A user or program restarted or shut down the PC.'
     'EventLog|6005' = 'Windows started.'
-    'EventLog|6006' = 'Windows shut down properly.'
-    'EventLog|6008' = 'The last shutdown was unexpected.'
+    'EventLog|6006' = 'Windows shut down normally.'
+    'EventLog|6008' = 'The PC did not shut down normally last time.'
     'Application Error|1000' = 'A program crashed.'
     'Application Hang|1002' = 'A program stopped responding.'
     'Windows Error Reporting|1001' = 'Windows made a report about a crash or problem.'
@@ -306,6 +312,7 @@ $signInTypes = @{ '2' = 'at the PC'; '3' = 'over the network'; '4' = 'scheduled 
 $levels = @{ 1 = 'CRITICAL'; 2 = 'ERROR'; 3 = 'WARNING' }
 
 if ($LoadOnly) { return }
+$dayText = if ($Days -eq 1) { 'day' } else { "$Days days" }
 
 # ---- USB devices ----
 Write-Host 'Reading USB history...'
@@ -566,12 +573,12 @@ function Add-AuditSetting($Name, $Guid, $Advice, $Why, $Care) {
 function Add-LogSetting($Name, $Log, $Why, $Care) {
     Add-Setting $Name (Get-LogState $Log) 'on' $Why "wevtutil sl `"$Log`" /e:true /ms:67108864" "wevtutil sl `"$Log`" /e:false" $Care
 }
-Add-AuditSetting 'USB file log' $RemovableStorage 'on' 'Records which files are read, written or deleted on USB drives. Without it, you cannot see which files were copied.' 'The same as usb-file-log-on.bat and usb-file-log-off.bat.'
-Add-AuditSetting 'Started programs' '{0CCE922B-69AE-11D9-BED3-505054503030}' 'on' 'Records each program that starts, when, and which program started it (event 4688). It helps you find out what keeps starting a program.' 'It writes a lot of events, so make the Security log bigger too.'
+Add-AuditSetting 'USB file log' $RemovableStorage 'on' 'Records which files are read, written or deleted on USB drives. Without it, you cannot see which files were copied.' 'You can also double-click usb-file-log-on.bat or usb-file-log-off.bat.'
+Add-AuditSetting 'Started programs' '{0CCE922B-69AE-11D9-BED3-505054503030}' 'on' 'Records every program that starts, the time, and which program started it (event 4688). It helps you find out what keeps starting a program.' 'It writes a lot of events, so make the Security log bigger too.'
 $auditKey = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System\Audit'
 Add-Setting 'Full command of started programs' (Get-RegistryState "HKLM:\$auditKey" 'ProcessCreationIncludeCmdLine_Enabled') 'on' 'Adds the full command to "Started programs", so you can see exactly what a program was asked to do.' `
     "reg add `"HKLM\$auditKey`" /v ProcessCreationIncludeCmdLine_Enabled /t REG_DWORD /d 1 /f" "reg delete `"HKLM\$auditKey`" /v ProcessCreationIncludeCmdLine_Enabled /f" `
-    'Commands can contain passwords, and these are then readable in the Security log by administrators. Leave this off if you type passwords in commands.'
+    'Some commands have passwords in them. An administrator could then read them in the Security log. Leave this off if you type passwords in commands.'
 Add-LogSetting 'Website names (DNS log)' 'Microsoft-Windows-DNS-Client/Operational' 'Records the website names your programs look up. The CONNECTIONS tab then lists them.' 'This is a history of the sites you visit, even in a private window. It misses browsers that use their own "secure DNS".'
 Add-AuditSetting 'Sign-ins' '{0CCE9215-69AE-11D9-BED3-505054503030}' 'on' 'Records who signed in and who failed, so you can see if someone tried to get in.'
 Add-AuditSetting 'New devices' '{0CCE9248-69AE-11D9-BED3-505054503030}' 'on' 'Records every new device you connect, including keyboards and phones (event 6416).'
@@ -579,14 +586,14 @@ Add-AuditSetting 'Changes to user accounts' '{0CCE9235-69AE-11D9-BED3-5050545030
 Add-AuditSetting 'Changes to recording rules' '{0CCE922F-69AE-11D9-BED3-505054503030}' 'on' 'Shows if someone turned off recording to hide something.'
 $scriptKey = 'SOFTWARE\Policies\Microsoft\Windows\PowerShell\ScriptBlockLogging'
 Add-Setting 'PowerShell scripts' (Get-RegistryState "HKLM:\$scriptKey" 'EnableScriptBlockLogging') 'on' 'Records the text of all PowerShell scripts that run. Many attacks use PowerShell. When this is off, Windows records only the suspicious ones.' `
-    "reg add `"HKLM\$scriptKey`" /v EnableScriptBlockLogging /t REG_DWORD /d 1 /f" "reg delete `"HKLM\$scriptKey`" /v EnableScriptBlockLogging /f" 'Scripts can contain passwords, and these are then readable in the log.'
+    "reg add `"HKLM\$scriptKey`" /v EnableScriptBlockLogging /t REG_DWORD /d 1 /f" "reg delete `"HKLM\$scriptKey`" /v EnableScriptBlockLogging /f" 'Some scripts have passwords in them. Other people could then read them in the log.'
 Add-LogSetting 'Scheduled tasks' 'Microsoft-Windows-TaskScheduler/Operational' 'Records tasks that start by themselves. Bad programs often use a task to come back after a restart.'
 Add-LogSetting 'Printed documents' 'Microsoft-Windows-PrintService/Operational' 'Records what was printed, when, and who printed it.'
 $firewallState = 'unknown'; try { $firewallState = if (@('DomainProfile', 'StandardProfile', 'PublicProfile' | Where-Object {
     (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\SharedAccess\Parameters\FirewallPolicy\$_\Logging" -ErrorAction Stop).LogDroppedPackets -ne 1 })) { 'off' } else { 'on' } } catch { }
 Add-Setting 'Blocked connections' $firewallState 'on' 'Windows Firewall writes blocked connections to C:\Windows\System32\LogFiles\Firewall\pfirewall.log.' 'Set-NetFirewallProfile -All -LogBlocked True' 'Set-NetFirewallProfile -All -LogBlocked False' 'This report does not show that file.'
 $sizeState = 'unknown'; try { $sizeState = if ((Get-WinEvent -ListLog Security -ErrorAction Stop).MaximumSizeInBytes -ge 256MB) { 'on' } else { 'off' } } catch { }
-Add-Setting 'Bigger Security log (256 MB)' $sizeState 'on' 'When this log is full, Windows deletes the oldest events. A bigger log keeps more days.' 'wevtutil sl Security /ms:268435456' 'wevtutil sl Security /ms:20971520' 'Making it smaller can remove old events.'
+Add-Setting 'Bigger Security log (256 MB)' $sizeState 'on' 'When this log is full, Windows deletes the oldest events. A bigger log keeps more days.' 'wevtutil sl Security /ms:268435456' 'wevtutil sl Security /ms:20971520' 'If you make it smaller again, you can lose old events.'
 $defenderState = 'unknown'; $tamperState = 'unknown'; $defenderIsMain = $false
 try {
     $defender = Get-Direct 'Microsoft/Windows/Defender' 'MSFT_MpComputerStatus'
@@ -641,7 +648,7 @@ $noCount = @($questions | Where-Object Answer -eq 'NO').Count; $openCount = @($q
 $readyText = "Ready for $readyCount of $($questions.Count) questions"
 
 # ---- all events ----
-Write-Host "Reading all events of the last $Days day(s). This can take a few minutes..."
+Write-Host "Reading all events of the last $dayText. This can take a few minutes..."
 # This part is C#, because it handles hundreds of thousands of events.
 Add-Type -ReferencedAssemblies System.Core -TypeDefinition @'
 using System; using System.Collections.Generic; using System.Diagnostics.Eventing.Reader;
@@ -714,7 +721,7 @@ try {
 Write-Host "Explaining $($found.Count) kinds of events..."
 $kinds = @($found.Values | ForEach-Object {
     $message = $null; try { $message = $_.Newest.FormatDescription() } catch { }
-    if (-not $message) { $message = 'Windows has no text for this event. Its values: ' + (@($_.Newest.Properties | ForEach-Object { "$($_.Value)" }) -join '; ') }
+    if (-not $message) { $message = 'Windows does not explain this event. It only gives these values: ' + (@($_.Newest.Properties | ForEach-Object { "$($_.Value)" }) -join '; ') }
     if ($message.Length -gt 1500) { $message = $message.Substring(0, 1500) + '...' }
     $name = "$($_.Provider)|$($_.Id)"
     $_ | Add-Member -PassThru -NotePropertyMembers @{
@@ -731,15 +738,15 @@ function Get-EventCard($Kind) {
     if ($title.Length -gt 130) { $title = $title.Substring(0, 130) + '...' }
     $detail = "<h2>Event $($Kind.Id) <span class='tag $($Kind.LevelName)'>$($Kind.LevelName)</span></h2>"
     if ($Kind.Meaning) { $detail += "<h3>What does it mean?</h3><p>$(ConvertTo-SafeHtml $Kind.Meaning)</p>" }
-    $detail += "<h3>Newest event, in the words of Windows</h3><pre>$(ConvertTo-SafeHtml $Kind.Message)</pre>"
+    $detail += "<h3>What Windows wrote (newest event)</h3><pre>$(ConvertTo-SafeHtml $Kind.Message)</pre>"
     if ($Kind.Who.Count) {
-        $detail += '<h3>Who and how</h3><ul>' + (($Kind.Who.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 20 | ForEach-Object {
+        $detail += '<h3>Which user, and how</h3><ul>' + (($Kind.Who.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 20 | ForEach-Object {
             $user, $type = $_.Key -split '\|(?=[^|]*$)'
             "<li>$(ConvertTo-SafeHtml $user), $(if ($signInTypes[$type]) { $signInTypes[$type] } else { "type $type" }): $($_.Value) times</li>" }) -join '') + '</ul>'
     }
-    $detail += "<h3>Count for each day</h3>$(Get-Table @('Day', 'Count') (Get-Rows ($Kind.Days.GetEnumerator() | Sort-Object Key -Descending) { param($x) $x.Key.ToString('yyyy-MM-dd'); '{0:N0}' -f $x.Value }))" +
+    $detail += "<h3>How many each day</h3>$(Get-Table @('Day', 'Count') (Get-Rows ($Kind.Days.GetEnumerator() | Sort-Object Key -Descending) { param($x) $x.Key.ToString('yyyy-MM-dd'); '{0:N0}' -f $x.Value }))" +
         "<h3>$(if ($Kind.Count -gt $Kind.Times.Count) { "Newest $($Kind.Times.Count) times" } else { 'All times' })</h3><p class='times'>$(($Kind.Times | ForEach-Object { "<span>$(Format-Time $_)</span>" }) -join ' ')</p>" +
-        "<dl><dt>Count</dt><dd>$($Kind.Count) in $Days day(s)</dd><dt>Oldest</dt><dd>$(Format-Time $Kind.First)</dd><dt>Source</dt><dd>$(ConvertTo-SafeHtml $Kind.Provider)</dd><dt>Log</dt><dd>$(ConvertTo-SafeHtml $Kind.Log)</dd></dl>"
+        "<dl><dt>Count</dt><dd>$($Kind.Count) in the last $dayText</dd><dt>Oldest</dt><dd>$(Format-Time $Kind.First)</dd><dt>Source</dt><dd>$(ConvertTo-SafeHtml $Kind.Provider)</dd><dt>Log</dt><dd>$(ConvertTo-SafeHtml $Kind.Log)</dd></dl>"
     "<li class='item b-$($Kind.LevelName)'><button type='button' class='name'>$(ConvertTo-SafeHtml $title)</button><template>$detail</template>" +
         "<small>$(ConvertTo-SafeHtml ($Kind.Provider -replace '^Microsoft-Windows-', '')), event $($Kind.Id)</small><div class='facts'><b>$('{0:N0}' -f $Kind.Count)</b> times, last $(Format-Time $Kind.Times[0])</div></li>"
 }
@@ -780,7 +787,7 @@ if ($tamperState -eq 'off') {
 $attentionCount = $alertCards.Count + $attention.Count
 Add-Tab 'WORTH A LOOK' $attentionCount $(if ($attentionCount) {
     "<p>Look at these first. <b>Most of them have a normal reason,</b> like installing a program. Ask yourself: was I doing this at that time?</p>" + (Get-Cards @($alertCards + @($attention | ForEach-Object { Get-EventCard $_ })))
-} else { "<p>The report found nothing special in the last $Days day(s).</p>" })
+} else { "<p>The report found nothing special in the last $dayText.</p>" })
 
 $answerClass = @{ 'YES' = 'YES'; 'PARTLY' = 'PARTLY'; 'NO' = 'NO'; 'NOT CHECKED' = 'OPEN' }
 $readyCards = @(foreach ($answer in 'NO', 'PARTLY', 'NOT CHECKED', 'YES') { $questions | Where-Object Answer -eq $answer }) | ForEach-Object {
@@ -791,10 +798,10 @@ $readyCards = @(foreach ($answer in 'NO', 'PARTLY', 'NOT CHECKED', 'YES') { $que
     if ($one.Answer -eq 'PARTLY' -and -not $one.LongEnough) { $better += "<p>Windows has less than $ReadyDays days of this. Wait and check again later. If the number of days stops growing, the log is full. This command makes it bigger (256 MB):</p><pre>$bigger</pre>" }
     Get-Card $one.Question $one.Text "<span class='tag A-$class'>$($one.Answer)</span>" ("<p><span class='tag A-$class'>$($one.Answer)</span> $(ConvertTo-SafeHtml $one.Text)</p><h3>Where Windows records it</h3><p>$(ConvertTo-SafeHtml $one.Source)</p><h3>What it cannot show</h3><p>$(ConvertTo-SafeHtml $one.Limit)</p><h3>How to get ready</h3>$better") $class
 }
-Add-Tab 'READINESS' "$readyCount/$($questions.Count)" ("<h2>If something happened today, what could this PC prove?</h2><p class='score'><b>$readyText</b></p><p>$partCount partly, $noCount no$(if ($openCount) { ", $openCount not checked because administrator rights are missing" }).</p>" +
+Add-Tab 'READINESS' "$readyCount/$($questions.Count)" ("<h2>If something happened today, what could this PC prove?</h2><p class='score'><b>$readyText</b></p><p>PARTLY: $partCount. NO: $noCount.$(if ($openCount) { " NOT CHECKED: $openCount. Run the report as administrator to check these." })</p>" +
     "<p><b>YES</b> means Windows records this and has at least $ReadyDays days of it. <b>PARTLY</b> means it has fewer days, or only some of it. Click a question to see what you can do. The score is about records. It does not tell you how safe the PC is.</p>" + (Get-Cards $readyCards))
 
-$none = '<p>None were found.</p>'
+$none = '<p>The report did not find any.</p>'
 $deviceCards = @($devices.Values | Where-Object Name | Sort-Object { if ($_.Last) { $_.Last } else { [datetime]::MinValue } } -Descending | ForEach-Object {
     $device = $_; $key = Get-PlugKey $device
     $mine = @($plugs | Where-Object { (Get-PlugKey $_) -eq $key }); $times = @($mine | Where-Object What -eq 'Connected').Count
@@ -802,11 +809,11 @@ $deviceCards = @($devices.Values | Where-Object Name | Sort-Object { if ($_.Last
     $from = @($opened | Where-Object { $_.Usb -and $_.Usb -eq $device.Name })
     $detail = (Get-Facts ([ordered]@{ Name = $(if ($device.Label) { $device.Label } else { @($from.Label | Where-Object { $_ } | Select-Object -Unique) -join ', ' }); Kind = $device.Kind; Size = $(if ($size) { '{0:N1} GB' -f ($size / 1GB) }); 'First connected' = (Format-Time $device.First); 'Last connected' = (Format-Time $device.Last)
         'Last removed' = (Format-Time $device.Removed); 'Serial number' = $device.Serial })) + $(if ($mine) { '<h3>Each connection and removal</h3>' + (Get-Table @('Time', 'What') (Get-Rows $mine { param($x) (Format-Time $x.Time); $x.What })) }
-        else { '<p>Windows keeps no list of each connection for this device.</p>' }) +
+        else { '<p>Windows did not save when this device was connected.</p>' }) +
         $(if ($from) { '<h3>Files opened while it was connected</h3>' + (Get-Table @('Last opened', 'File') (Get-Rows $from { param($x) (Format-Time $x.Time); $x.File })) })
     Get-Card $device.Name $device.Kind "$(if ($device.Present) { '<b>Connected now</b><br>' })$(if ($times) { "$(Get-Many $times 'connection' 'connections'), " })last $(Format-Time $device.Last)" $detail
 })
-Add-Tab 'USB DEVICES' $deviceCards.Count ('<p>These are the USB drives and phones Windows remembers. Click one to see when it was connected.</p>' + $(if (-not $plugsRead) { '<p>The list of connections could not be read. Run the report as administrator.</p>' }) + $(if ($deviceCards) { Get-Cards $deviceCards } else { $none }))
+Add-Tab 'USB DEVICES' $deviceCards.Count ('<p>These are the USB drives and phones Windows remembers. Click one to see when it was connected.</p>' + $(if (-not $plugsRead) { '<p>The report could not read when they were connected. Run it as administrator.</p>' }) + $(if ($deviceCards) { Get-Cards $deviceCards } else { $none }))
 
 $words = @{ WRITTEN = 'Written to USB'; READ = 'Read from USB'; DELETED = 'Deleted or moved on USB' }
 # One card for each day, action and program: a large copy is one card, and a click shows every file.
@@ -819,8 +826,8 @@ $fileCards = @($files | Group-Object { "$($_.Time.ToString('yyyy-MM-dd'))|$($_.A
 # One card for each drive. The number stays the same until the drive is formatted, so it tells drives apart.
 $openedCards = @($opened | Group-Object { "$($_.Number)|$($_.Label)" } | ForEach-Object {
     $usb = @($_.Group | Where-Object Usb | Group-Object Usb | Sort-Object Count -Descending); $all = $_.Count; $one = $_.Group[0]
-    $match = if ($usb) { "$($usb[0].Name) was connected for $($usb[0].Count) of $all" } else { 'no USB drive in the connection list matches these times' }
-    Get-Card $(if ($one.Label) { "Drive `"$($one.Label)`"" } else { 'Drive without a name' }) $(if ($usb) { "Probably the USB drive $($usb[0].Name)" } else { 'USB drive not known' }) "$(Get-Many $all 'file or folder' 'files or folders') opened, last $(Format-Time $one.Time)" (
+    $match = if ($usb) { "$($usb[0].Name) was connected for $($usb[0].Count) of $all" } else { 'we do not know, because no saved USB connection fits these times' }
+    Get-Card $(if ($one.Label) { "Drive `"$($one.Label)`"" } else { 'Drive without a name' }) $(if ($usb) { "Probably the USB drive $($usb[0].Name)" } else { 'We do not know which USB drive' }) "$(Get-Many $all 'file or folder' 'files or folders') opened, last $(Format-Time $one.Time)" (
         (Get-Facts ([ordered]@{ 'Drive name' = $one.Label; 'Drive number' = $one.Number; 'USB drive' = $match })) +
         '<p>Someone opened these files from the drive. This does not show if they were copied.</p>' +
         (Get-Table @('Last opened', 'USB drive connected then', 'File') (Get-Rows $_.Group { param($x) (Format-Time $x.Time); $(if ($x.Usb) { $x.Usb } else { 'not known' }); $x.File })))
@@ -828,12 +835,12 @@ $openedCards = @($opened | Group-Object { "$($_.Number)|$($_.Label)" } | ForEach
 $logText = switch ($fileLog) {
     'on' { '<p class="note"><b>The USB file log is ON.</b> Windows now records the files you use on USB drives.</p>' }
     'off' { '<p class="note alert"><b>The USB file log is OFF,</b> so Windows is not recording which files are copied. Run <b>usb-file-log-on.bat</b> to start. You cannot see copies from before that.</p>' }
-    default { if ($isAdmin) { '<p class="note alert"><b>Windows did not say clearly whether the USB file log is on.</b> Files that were recorded are shown below.</p>' }
+    default { if ($isAdmin) { '<p class="note alert"><b>The report could not find out if the USB file log is on.</b> If Windows recorded any files, you see them below.</p>' }
         else { '<p class="note alert"><b>Run this report as administrator</b> to see the USB file log.</p>' } }
 }
 Add-Tab 'USB FILES' @($files).Count ("$logText<p><b>Written to USB</b> means a file was copied or saved to the USB drive. <b>Read from USB</b> means a file was opened <i>or</i> copied to the PC. Windows does not say which. Phones are not recorded. Some external hard disks and SSDs are not recorded either, because Windows sees them as normal disks.</p>" +
-    $(if ($fileCards) { Get-Cards $fileCards } elseif ($isAdmin -and -not $filesRead) { '<p>The Security log could not be read.</p>' } else { "<p>No file activity was recorded in the last $Days day(s).</p>" }) +
-    $(if (@($files).Count -ge $MaxFiles) { "<p>Only the newest $MaxFiles are shown.</p>" }) +
+    $(if ($fileCards) { Get-Cards $fileCards } elseif ($isAdmin -and -not $filesRead) { '<p>The report could not read the Security log.</p>' } elseif ($isAdmin) { "<p>Windows did not record any files on USB drives in the last $dayText.</p>" }) +
+    $(if (@($files).Count -ge $MaxFiles) { "<p>There are too many files to show, so you only see the newest $MaxFiles.</p>" }) +
     '<h2>Older traces: files opened from other drives</h2><p>Windows saves a shortcut when you open a file. These files were on a drive that is not part of this PC now, usually a USB drive.</p>' +
     $(if ($openedCards) { Get-Cards $openedCards } else { $none }))
 
@@ -849,9 +856,9 @@ $resourceCards = @(foreach ($id in $resourceIds) {
     $last = Get-Latest (@($list | ForEach-Object Start) + @($pictures | ForEach-Object Start))
     $detail = ''
     if ($pictures) {
-        $micUses = @($uses | Where-Object What -eq 'microphone'); $clues = @{}
-        foreach ($picture in $pictures) { $clues[$picture.Start] = Get-CameraClue $picture $list $micUses $appStarts @($allowed['webcam']) }
-        $detail += "<h3>When the camera was on</h3><p>These times come from the Windows camera log. The log does not name the program, so the last column shows how the report found it. <b>Probably</b> and <b>Possibly</b> are good guesses, not proof.</p>" +
+        $micUses = @($uses | Where-Object What -eq 'microphone'); $micSince = Get-HistoryStart $micUses; $clues = @{}
+        foreach ($picture in $pictures) { $clues[$picture.Start] = Get-CameraClue $picture $list $micUses $appStarts @($allowed['webcam']) $micSince }
+        $detail += "<h3>When the camera was on</h3><p>These times come from the Windows camera log. The log does not name the program, so the last column shows how the report found it. <b>Probably</b> and <b>Possibly</b> are good guesses, not proof.</p><p>$(if ($micSince) { "<b>The microphone history starts on $(Format-Time $micSince).</b> For older camera times, the report cannot check who used the microphone." } elseif ($usageError) { '<b>This report could not read the microphone history,</b> so it cannot check who used the microphone at the same time.' } else { '<b>Windows has no microphone history on this PC,</b> so the report cannot check who used the microphone at the same time.' })</p>" +
             (Get-Table @('Turned on', 'How long', 'Program', 'How we know') (Get-Rows $pictures { param($x) (Format-Time $x.Start); (Get-Duration $x.Start $x.Stop); $clues[$x.Start].App; $clues[$x.Start].How }))
         if (@($clues.Values | Where-Object App -eq 'Not known')) {
             $detail += '<h3>How to find the unknown ones</h3><ol><li>Check your calls in WhatsApp, Teams, Zoom or on your phone. Was there one at that time?</li><li>Open <b>Pictures</b>, then <b>Camera Roll</b>, and look for a photo or video from that time.</li><li>Open your browser history (Ctrl+H) and look for a video call website.</li>' +
@@ -862,17 +869,17 @@ $resourceCards = @(foreach ($id in $resourceIds) {
     if ($list) {
         $detail += "<h3>Programs that used it</h3>$(Get-Table @('Program', 'Uses found', 'Last use') (Get-Rows ($list | Group-Object App) { param($x) $x.Name; $x.Count; (Format-Time $x.Group[0].Start) }))" +
             "<h3>$(if ($list.Count -gt 100) { 'Newest 100 uses' } else { 'Each use' })</h3>$(Get-Table @('Program', 'Start', 'End', 'How long', 'Result') (Get-Rows ($list | Select-Object -First 100) { param($x) (Get-AppShort $x.App); (Format-Time $x.Start); (Format-Time $x.Stop); (Get-Duration $x.Start $x.Stop); $(if ($x.Blocked) { 'Blocked by Windows' } else { 'Used' }) }))"
-    } else { $detail += "<h3>Programs that used it</h3><p>None were found. $(if ($usageError) { 'That does not mean it was never used, because this report could not read the full history.' } else { 'That does not mean it was never used. Windows only keeps a few weeks of history.' })</p>" }
+    } else { $detail += "<h3>Programs that used it</h3><p>The report did not find any. $(if ($usageError) { 'That does not mean it was never used, because this report could not read the full history.' } else { 'That does not mean it was never used. Windows only keeps a few weeks of history.' })</p>" }
     $may = @($allowed[$id] | Where-Object { $_ } | Sort-Object -Unique)
     if ($may -and $id -in 'webcam', 'microphone', 'location') { $detail += "<h3>Store apps that have permission</h3><p>$(ConvertTo-SafeHtml ($may -join ', '))</p>" }
     $facts = @()
     if ($pictures) { $facts += "On $(Get-Many $pictures.Count 'time' 'times')" }
     if ($list) { $facts += "$(Get-Many @($list | ForEach-Object App | Select-Object -Unique).Count 'program' 'programs'), $(Get-Many $list.Count 'use' 'uses')" }
-    if ($last) { $facts += "last $(Format-Time $last)" } else { $facts += 'No use found' }
-    Get-Card (Get-ResourceName $id) $(if ($id -eq 'webcam' -and -not $cameraRead) { 'The camera log could not be read' } else { 'Used by programs' }) ($facts -join '<br>') $detail
+    if ($last) { $facts += "last $(Format-Time $last)" } else { $facts += 'We did not find any use' }
+    Get-Card (Get-ResourceName $id) $(if ($id -eq 'webcam' -and -not $cameraRead) { 'The report could not read the camera log' } else { 'Used by programs' }) ($facts -join '<br>') $detail
 })
 Add-Tab 'CAMERA AND MIC' $resourceCards.Count ('<p>See which programs used your camera, microphone, location and more. Click a card to see each time. The report does not know what was seen or recorded.</p>' +
-    $(if ($usageError) { "<p class='note'><b>The full history could not be read.</b> $(if ($isAdmin) { ConvertTo-SafeHtml $usageError } else { 'Run the report as administrator to see it.' }) For now you only see the last use of each program. On newer versions of Windows, this list can be old.</p>" } else { '<p>Windows keeps every use for about 30 days. It keeps the last use of each program for longer.</p>' }) +
+    $(if ($usageError) { "<p class='note'><b>The report could not read the full history.</b> $(if ($isAdmin) { ConvertTo-SafeHtml $usageError } else { 'Run the report as administrator to see it.' }) For now you only see the last use of each program. On newer versions of Windows, this list can be old.</p>" } else { '<p>Windows keeps every use for about 30 days. It keeps the last use of each program for longer.</p>' }) +
     (Get-Cards $resourceCards) + '<h2>To stop a program</h2><p>Open <b>Settings</b>, <b>Privacy &amp; security</b>, then <b>Camera</b>, <b>Microphone</b> or <b>Location</b>, and turn the program off.</p>')
 
 function Get-Port($Port) { if ($portNames[[int]$Port]) { $portNames[[int]$Port] } else { "$Port" } }
@@ -900,8 +907,8 @@ $networkCards = @($seenNetworks | Group-Object { $plain = $_.Name -replace ' \d+
 Add-Tab 'CONNECTIONS' $links.Count ("<h2>Your network now</h2>$(if ($adapterHtml) { "<ul class='items'>$adapterHtml</ul>" } else { $none })" +
     '<h2>Connected now</h2><p>These programs were connected when the report was made. Click one to see its addresses. To check them against known dangerous sites, run <b>pc-report.bat</b>.</p>' + $(if ($linkCards) { Get-Cards $linkCards } else { $none }) +
     '<h2>Open doors</h2><p>These programs wait for other devices to connect. Many are part of Windows, and Windows Firewall decides who can get in. Look for programs you do not know.</p>' + $(if ($doorCards) { Get-Cards $doorCards } else { $none }) +
-    '<h2>Website names looked up</h2>' + $(if ($siteCards) { "<p>$($lookups.Count) names of the last $Days day(s)$(if ($lookups.Count -gt 3000) { '; the newest 3000 are shown' }). Many of these are ads and other things that websites load by themselves.</p>" + (Get-Cards $siteCards) }
-        elseif ($dnsState -eq 'off') { '<p class="note alert"><b>Windows does not record website names now.</b> To start, turn on <b>Website names (DNS log)</b> in the SETTINGS tab.</p>' } else { $none }) +
+    '<h2>Website names looked up</h2>' + $(if ($siteCards) { "<p>Your programs looked up $($lookups.Count) names in the last $dayText.$(if ($lookups.Count -gt 3000) { ' You see the newest 3000.' }) Many of these are ads and other things that websites load by themselves.</p>" + (Get-Cards $siteCards) }
+        elseif ($dnsState -eq 'off') { '<p class="note alert"><b>Windows is not recording website names.</b> To start, turn on <b>Website names (DNS log)</b> in the SETTINGS tab.</p>' } else { $none }) +
     '<h2>Networks this PC used</h2>' + $(if ($networkCards) { Get-Cards $networkCards } else { $none }))
 
 $openWifi = @($wifiList | Where-Object Risk | ForEach-Object { $_.Name })
@@ -911,12 +918,12 @@ function Get-WifiCards($List) { @($List | ForEach-Object {
     $why = @($mine | Where-Object What -ne 'Connected' | Group-Object What, Detail | Sort-Object Count -Descending)
     $detail = (Get-Facts ([ordered]@{ 'Near now' = $one.Near; Saved = $one.Saved; Security = $one.Security; 'Last connected' = $(if ($one.Last) { Format-Time $one.Last } else { 'not in the log' }); Connected = "$on times"; Disconnected = "$off times"; 'Failed to connect' = "$bad times" })) +
         $(if ($why) { '<h3>Reasons</h3>' + (Get-Table @('Count', 'What', 'Reason') (Get-Rows $why { param($x) $x.Count; $x.Group[0].What; $x.Group[0].Detail })) }) +
-        $(if ($mine) { '<h3>Everything Windows remembers</h3>' + (Get-Table @('Time', 'What', 'Details') (Get-Rows $mine { param($x) (Format-Time $x.Time); $x.What; $x.Detail })) } else { '<p>This PC has no connection to it in its history.</p>' })
+        $(if ($mine) { '<h3>Everything Windows remembers</h3>' + (Get-Table @('Time', 'What', 'Details') (Get-Rows $mine { param($x) (Format-Time $x.Time); $x.What; $x.Detail })) } else { '<p>Windows does not remember that this PC ever connected to it.</p>' })
     Get-Card $one.Name "$(if ($one.Signal) { "Near now, $($one.Signal)%. " })$(if ($one.Saved -eq 'no') { 'Not saved' } else { 'Saved' }). $($one.Security)" $(if ($mine) { "<b>$on</b> connected, <b>$off</b> disconnected, <b>$bad</b> failed$(if ($one.Last) { "<br>last connected $(Format-Time $one.Last)" })" } else { 'No history' }) $detail $(if ($one.Risk) { 'WARNING' })
 }) }
 $ownWifi = @($wifiList | Where-Object { $_.Saved -ne 'no' -or $wifi.Network -contains $_.Name }); $otherWifi = @($wifiList | Where-Object { $ownWifi -notcontains $_ })
 Add-Tab 'WI-FI' $wifiList.Count ('<p>These are the networks you saved, the networks near you now, and old ones Windows remembers. Click one to see each connection. The report never reads your passwords.</p>' +
-    $(if ($openWifi) { "<p class='note alert'><b>Not safe:</b> this PC connects by itself to $(ConvertTo-SafeHtml ($openWifi -join ', ')), which has no real protection. Anyone can copy that name. Remove it if you do not need it: Settings, Network &amp; internet, Wi-Fi, Manage known networks.</p>" }) +
+    $(if ($openWifi) { "<p class='note alert'><b>Be careful with $(ConvertTo-SafeHtml ($openWifi -join ', ')).</b> This Wi-Fi does not have real protection, and your PC connects to it by itself. Anyone can make a fake Wi-Fi with the same name. If you do not need it, remove it. Open <b>Settings</b>, <b>Network &amp; internet</b>, <b>Wi-Fi</b>, <b>Manage known networks</b>.</p>" }) +
     $(if ($ownWifi) { "<h2>Your networks ($($ownWifi.Count))</h2>" + (Get-Cards (Get-WifiCards $ownWifi)) }) +
     $(if ($otherWifi) { "<h2>Other networks near you ($($otherWifi.Count))</h2>" + (Get-Cards (Get-WifiCards $otherWifi)) }) +
     $(if (-not $wifiList) { '<p>Windows did not give a list. Check that Wi-Fi is on and that Location is allowed in the Windows privacy settings.</p>' }))
@@ -936,7 +943,17 @@ Add-Tab 'SETTINGS' $toChange.Count ("<p>These settings decide how much this repo
 foreach ($name in $groupsInOrder) {
     $inside = @($kinds | Where-Object Group -eq $name | Sort-Object Rank, @{ Expression = 'Count'; Descending = $true })
     $sum = ($inside | Measure-Object Count -Sum).Sum
-    Add-Tab $name $inside.Count $(if ($inside) { "<p>$('{0:N0}' -f $sum) events of $($inside.Count) kinds. The most serious ones are first. Click one to read more.</p><ul class='items'>$(($inside | ForEach-Object { Get-EventCard $_ }) -join "`n")</ul>" } else { '<p>No events in this group.</p>' })
+    Add-Tab $name $inside.Count $(if ($inside) { "<p>There are $('{0:N0}' -f $sum) events of $($inside.Count) kinds. The most serious ones are first. Click one to read more.</p><ul class='items'>$(($inside | ForEach-Object { Get-EventCard $_ }) -join "`n")</ul>" } else { '<p>This group is empty. Windows did not record any events here.</p>' })
+}
+
+# The last tab explains the difficult words.
+. (Join-Path $PSScriptRoot 'learn.ps1')
+if ($learnWords) {
+    Add-Tab 'LEARN' $learnWords.Count (Get-LearnHtml @(
+        'Read the boxes at the top. They tell you if something is missing from this report.',
+        'Open <b>WORTH A LOOK</b>. Click each card and ask yourself: was I doing this at that time?',
+        'Open <b>READINESS</b>. It shows what your PC records, and what you can turn on.',
+        'Look at the other tabs when you want to know more. Most of what you see there is normal.'))
 }
 
 $i = 0; $tabHtml = ''; $panelHtml = ''
@@ -954,10 +971,10 @@ $reach = foreach ($log in @('Security', 'sign-ins, USB files and started program
         if ($e -and $e.TimeCreated -gt $since) { "$($log[0]) ($($log[1])): since $(Format-Time $e.TimeCreated)" }
     } catch { }
 }
-if ($reach) { $gaps += "<b>Windows does not remember all $Days days.</b> These logs start later: $(ConvertTo-SafeHtml ($reach -join '; ')). Other logs can start later too." }
-if (-not $isAdmin) { $gaps += '<b>Not run as administrator:</b> the Security log (sign-ins, accounts, USB files) and some other logs are missing.' }
-elseif ($closed) { $gaps += "$($closed.Count) logs could not be read." }
-if ($cut) { $gaps += "Only the newest $('{0:N0}' -f $MaxPerLog) events were read from: $(ConvertTo-SafeHtml ($cut -join ', '))." }
+if ($reach) { $gaps += "<b>Windows does not remember all $Days days.</b> These logs start later:<br>$(($reach | ForEach-Object { ConvertTo-SafeHtml $_ }) -join '<br>')<br>Other logs can start later too." }
+if (-not $isAdmin) { $gaps += '<b>You did not run this report as administrator,</b> so some parts are missing. You cannot see sign-ins, accounts and files used on USB drives.' }
+elseif ($closed) { $gaps += "The report could not read $($closed.Count) logs." }
+if ($cut) { $gaps += "Some logs are very big, so the report only read their newest $('{0:N0}' -f $MaxPerLog) events: $(ConvertTo-SafeHtml ($cut -join ', '))." }
 $gapHtml = if ($gaps) { "<p class='note alert'>$($gaps -join '<br>')</p>" } else { '' }
 
 $html = @"
@@ -973,9 +990,10 @@ body{font:15px/1.45 'Segoe UI',sans-serif;margin:0;padding:28px;background:#f4f6
 dialog{border:0;border-radius:10px;padding:22px 24px;width:min(780px,calc(100vw - 32px));box-sizing:border-box;max-height:85vh;overflow:auto;color:inherit}dialog::backdrop{background:rgba(20,30,40,.5)}dialog h2{margin-top:0;overflow-wrap:anywhere}dialog table{min-width:0;margin:6px 0 14px}.times{display:flex;flex-wrap:wrap;gap:4px 18px}.b-WRITTEN{border-top-color:#a35c00}.b-DELETED{border-top-color:#b3261e}.b-READ{border-top-color:#0b5cad}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3f6;border-radius:6px;padding:10px 12px;font:13px/1.45 Consolas,monospace;margin:4px 0}dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px}dt{color:#5d6b7a}dd{margin:0;overflow-wrap:anywhere}.close{font:inherit;padding:7px 18px;border:1px solid #b8c3ce;border-radius:6px;background:#fff;cursor:pointer}
 dialog{padding:0;overflow:hidden}dialog[open]{display:flex;flex-direction:column}.dialog-head,.dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:#eef2f6;flex:none}.dialog-head{border-bottom:1px solid #d5dce4}.dialog-foot{border-top:1px solid #d5dce4}.dialog-foot small{margin:0}.dialog-head h2{margin:0;font-size:20px;min-width:0;overflow-wrap:anywhere}#detail-body{padding:16px 24px;overflow:auto;min-height:0}.cross{font:inherit;font-size:24px;line-height:1;width:36px;height:36px;flex:none;border:0;border-radius:6px;background:none;cursor:pointer}.cross:hover{background:#d5dce4}.cross:focus-visible,.close:focus-visible,#detail-body:focus-visible{outline:3px solid #0b5cad;outline-offset:-3px}
-</style></head><body><h1>Forensic report</h1><small>$(ConvertTo-SafeHtml $env:COMPUTERNAME) &middot; made $(Get-Date -Format 'yyyy-MM-dd HH:mm') &middot; events since $(Format-Time $since)</small>
-<p>$('{0:N0}' -f $total) events of $('{0:N0}' -f $kinds.Count) kinds were read. This page has private information, like file names and sign-ins. Think before you share it.</p>
+</style>$learnStyle</head><body><h1>Forensic report</h1><small>$(ConvertTo-SafeHtml $env:COMPUTERNAME) &middot; made $(Get-Date -Format 'yyyy-MM-dd HH:mm') &middot; events since $(Format-Time $since)</small>
+<p>The report read $('{0:N0}' -f $total) events of $('{0:N0}' -f $kinds.Count) kinds. This page has private information, like file names and sign-ins. Think before you share it.</p>
 <p class='note'><b>$readyText</b> if something happened today. See the READINESS tab.</p>
+$learnLink
 $gapHtml
 <div class="tabs" role="tablist" aria-label="Parts of the report">
 $tabHtml</div>
@@ -1009,13 +1027,14 @@ document.addEventListener("click", function (event) {
   var heading = body.querySelector("h2"), title = document.getElementById("detail-title");
   title.replaceChildren.apply(title, heading ? Array.from(heading.childNodes) : [name.textContent]);
   if (heading) heading.remove();
+  if (window.addDifficultWords) addDifficultWords(body, title.textContent);
   box.showModal();
   body.scrollTop = 0;
 });
 box.addEventListener("click", function (event) {
   if (event.target === box || event.target.closest(".close-dialog")) box.close();
 });
-</script></body></html>
+</script>$learnScript</body></html>
 "@
 
 $folder = Join-Path $PSScriptRoot 'reports'

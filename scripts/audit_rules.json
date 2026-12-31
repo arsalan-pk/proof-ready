@@ -1,4 +1,10 @@
 {
+  "approved_pictures": {
+    "docs/images/explain.png": "97af944eeb311b5dd40d5dfe6ffd14fd3a60765ca8fc62a78f0b1f3174241dd7",
+    "docs/images/pc-report.png": "98974bd757ae0898299c5d8c93954dc59e06113c6433be4c7340c79cb48a0c7f",
+    "docs/images/readiness.png": "0abd0221d3806633255e859fb618bd570d59ab575a4d94d7b3f73e436a6fdf92",
+    "docs/images/worth-a-look.png": "c476c3a9799c3c76f9f8e8775414a10aa18118d422d12420b67e2c527976755a"
+  },
   "names": [
     { "rule": "Real report of a computer", "level": "ERROR", "regex": "(?i)(^|/)reports/|(^|/)(pc|forensic)-report-[^/]*\\.html$" },
     { "rule": "Windows event log", "level": "ERROR", "regex": "(?i)\\.(evtx?|etl)$" },

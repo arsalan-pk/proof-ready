@@ -6,8 +6,10 @@
 It checks the files that Git would publish, as they are on the disk now. It does not check older commits;
 Gitleaks does that. The rules are in audit_rules.json, which public_repo_audit.ps1 uses too.
 Found values are never printed, only the place.
+Pictures cannot be searched. A person looks at each one and adds its SHA-256 to approved_pictures in the rules.
 """
 import argparse
+import hashlib
 import html
 import json
 import os
@@ -62,6 +64,7 @@ def main():
         return 2
 
     rules = json.loads((HERE / "audit_rules.json").read_text(encoding="utf-8"))
+    approved = rules["approved_pictures"]
     names = [(r["level"], r["rule"], re.compile(r["regex"])) for r in rules["names"]]
     content = [(r["level"], r["rule"], re.compile(r["regex"])) for r in rules["content"] + own_details()]
 
@@ -80,6 +83,8 @@ def main():
             found.append(("ERROR", name, "Could not be read"))
             continue
         if text is None:
+            if approved.get(name) == hashlib.sha256(path.read_bytes()).hexdigest():
+                continue
             found.append(("WARNING", name, "Not a text file, not searched"))
             continue
         for number, line in enumerate(re.split(r"\r\n|\n|\r", text), 1):

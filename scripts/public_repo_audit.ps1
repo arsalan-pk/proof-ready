@@ -2,6 +2,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\public_repo_audit.ps1 -Strict
 # Without -Strict only errors fail the check; with it, warnings do too.
 # Same rules (audit_rules.json) and same result as public_repo_audit.py. Found values are never printed.
+# Pictures cannot be searched. A person looks at each one and adds its SHA-256 to approved_pictures in the rules.
 param([switch]$Strict)
 $root = Split-Path $PSScriptRoot
 $maxBytes = 5000000
@@ -38,7 +39,11 @@ $found = @(foreach ($name in $files) {
         if ((New-Object IO.FileInfo $path).Length -gt $maxBytes) { New-Finding 'WARNING' $name 'Large file, not searched'; continue }
         $text = [IO.File]::ReadAllText($path)   # understands UTF-8 and UTF-16
     } catch { New-Finding 'ERROR' $name 'Could not be read'; continue }
-    if ($text.Contains([string][char]0)) { New-Finding 'WARNING' $name 'Not a text file, not searched'; continue }
+    if ($text.Contains([string][char]0)) {
+        $approved = $rules.approved_pictures.PSObject.Properties[$name]
+        if ($approved -and $approved.Value -eq (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash) { continue }
+        New-Finding 'WARNING' $name 'Not a text file, not searched'; continue
+    }
     $number = 0
     foreach ($line in $text -split "`r`n|`n|`r") {
         $number++

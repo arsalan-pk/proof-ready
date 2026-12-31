@@ -11,6 +11,26 @@ You don't need to install anything. It uses PowerShell 5.1, which comes with Win
 
 > **Only use it on your own PC, or ask the owner first.** The reports contain private information.
 
+## What the reports look like
+
+These pictures use made-up data.
+
+**Forensic report:** start with the things that are worth a look.
+
+![Forensic report with six cards, such as a risky program and Tamper Protection is off](docs/images/worth-a-look.png)
+
+**Difficult words** are explained in easy English.
+
+![Pop-up that explains Tamper Protection with an example from daily life](docs/images/explain.png)
+
+**Readiness:** see what your PC is recording, and what is missing.
+
+![Readiness tab with a score of 6 of 10 questions](docs/images/readiness.png)
+
+**PC report:** see which running programs you should check.
+
+![PC report with one suspicious program that runs from the wrong folder](docs/images/pc-report.png)
+
 ## How to start
 
 Download this repo, open the folder and double-click a file:
@@ -101,7 +121,7 @@ Before you publish, run this check. It looks for private files, passwords and pe
 powershell -ExecutionPolicy Bypass -File scripts\public_repo_audit.ps1 -Strict
 ```
 
-If you use Python, run `python scripts/public_repo_audit.py --strict`. The check can miss things, so look at your changes yourself too. GitHub also runs it after each push, together with Gitleaks, CodeQL and PSScriptAnalyzer.
+If you use Python, run `python scripts/public_repo_audit.py --strict`. The check can miss things, so look at your changes yourself too. It can't read pictures, so it warns about each new one. Look at the picture first, then add its SHA-256 to `approved_pictures` in `scripts/audit_rules.json`. GitHub also runs it after each push, together with Gitleaks, CodeQL and PSScriptAnalyzer.
 
 Git ignores the `reports` folder, so your reports are not uploaded with your code.
 

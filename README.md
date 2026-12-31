@@ -39,7 +39,7 @@ Download this repo, open the folder and double-click a file:
 |---|---|
 | `pc-report.bat` | Checks the running programs |
 | `forensic-report.bat` | Makes the forensic report. Click **Yes** when Windows asks, then type how many days you want to look back |
-| `update-bad-sites.bat` | Downloads the [HaGeZi](https://github.com/hagezi/dns-blocklists) lists of dangerous sites, so the PC report can compare your connections with them |
+| `update-bad-sites.bat` | Downloads the [HaGeZi](https://gitlab.com/hagezi/mirror) lists of dangerous sites, so the PC report can compare your connections with them |
 | `usb-file-log-on.bat` / `usb-file-log-off.bat` | Tells Windows to start or stop recording files used on USB drives |
 | `forensic-settings-on.bat` / `forensic-settings-off.bat` | Tells Windows to start or stop recording which programs start, which tasks run and which websites are looked up |
 | `test-warning.bat` | Starts a safe test program, so you can see what a warning looks like |
@@ -129,6 +129,6 @@ Git ignores the `reports` folder, so your reports are not uploaded with your cod
 
 Special thanks to **Sir Sana Ullah** for the guidance.
 
-The lists of dangerous sites come from [HaGeZi DNS Blocklists](https://github.com/hagezi/dns-blocklists). They are not part of this repo. You download them yourself with `update-bad-sites.bat`.
+The lists of dangerous sites come from [HaGeZi DNS Blocklists](https://gitlab.com/hagezi/mirror). They are not part of this repo. You download them yourself with `update-bad-sites.bat`.
 
 License: [MIT](LICENSE)

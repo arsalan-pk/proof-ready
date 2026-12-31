@@ -70,7 +70,7 @@ You also get a score, such as "Ready for 6 of 10 questions". The score is about 
 - It doesn't replace your antivirus or a professional forensic tool. It only gives you a first look, and it doesn't copy the disk.
 - It can't show files used on USB drives before you turned that recording on. Phones and some external hard disks are not recorded at all.
 - "Read from USB" means a file was opened or copied. Windows doesn't say which one.
-- It shows that a program used the camera or microphone, but not what was seen or heard. Windows only keeps this for a few weeks.
+- It shows that a program used the camera or microphone, but not what was seen or heard. Windows only keeps this for a short time, sometimes only about a week.
 - It finds cracks and keygens by their file name, so it can miss some or be wrong.
 - Some parts only work when Windows is in English.
 - Every PowerShell script leaves a small trace in the PowerShell log. On my PC, one forensic report added about 0.15 MB.
@@ -87,17 +87,23 @@ ProofReady is smaller. It is for people who don't work in security and just want
 
 ## Privacy
 
-Your reports are saved in the `reports` folder, and Git ignores that folder. Please don't put a real report online.
+Your reports stay on your PC, in the `reports` folder. They contain private information, so please don't put a real report online.
 
-If you want to change the project, run this check before you publish. It looks for private files, passwords and personal details:
+Found a security problem? Please read [SECURITY.md](SECURITY.md).
+
+## For developers
+
+You only need this part if you want to change the code.
+
+Before you publish, run this check. It looks for private files, passwords and personal details:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\public_repo_audit.ps1 -Strict
 ```
 
-If you use Python, run `python scripts/public_repo_audit.py --strict`. The check can miss things, so look at your changes yourself too. GitHub also runs it, together with Gitleaks, CodeQL and PSScriptAnalyzer.
+If you use Python, run `python scripts/public_repo_audit.py --strict`. The check can miss things, so look at your changes yourself too. GitHub also runs it after each push, together with Gitleaks, CodeQL and PSScriptAnalyzer.
 
-Found a security problem? Please read [SECURITY.md](SECURITY.md).
+Git ignores the `reports` folder, so your reports are not uploaded with your code.
 
 ## Credits
 

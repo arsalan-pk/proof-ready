@@ -863,13 +863,13 @@ $resourceCards = @(foreach ($id in $resourceIds) {
         if (@($clues.Values | Where-Object App -eq 'Not known')) {
             $detail += '<h3>How to find the unknown ones</h3><ol><li>Check your calls in WhatsApp, Teams, Zoom or on your phone. Was there one at that time?</li><li>Open <b>Pictures</b>, then <b>Camera Roll</b>, and look for a photo or video from that time.</li><li>Open your browser history (Ctrl+H) and look for a video call website.</li>' +
                 '<li>Ask other people who use this PC.</li></ol><p>Unknown does not mean bad. Windows does not always save the name of the program.</p>' +
-                '<p><b>For the future:</b> keep "Started programs" on in the SETTINGS tab, and make this report at least once a month. If the camera light turns on and you are not using the camera, open <b>Settings</b>, <b>Privacy &amp; security</b>, <b>Camera</b> to see which app uses it.</p>'
+                '<p><b>For the future:</b> keep "Started programs" on in the SETTINGS tab, and make this report once a week. If the camera light turns on and you are not using the camera, open <b>Settings</b>, <b>Privacy &amp; security</b>, <b>Camera</b> to see which app uses it.</p>'
         }
     }
     if ($list) {
         $detail += "<h3>Programs that used it</h3>$(Get-Table @('Program', 'Uses found', 'Last use') (Get-Rows ($list | Group-Object App) { param($x) $x.Name; $x.Count; (Format-Time $x.Group[0].Start) }))" +
             "<h3>$(if ($list.Count -gt 100) { 'Newest 100 uses' } else { 'Each use' })</h3>$(Get-Table @('Program', 'Start', 'End', 'How long', 'Result') (Get-Rows ($list | Select-Object -First 100) { param($x) (Get-AppShort $x.App); (Format-Time $x.Start); (Format-Time $x.Stop); (Get-Duration $x.Start $x.Stop); $(if ($x.Blocked) { 'Blocked by Windows' } else { 'Used' }) }))"
-    } else { $detail += "<h3>Programs that used it</h3><p>The report did not find any. $(if ($usageError) { 'That does not mean it was never used, because this report could not read the full history.' } else { 'That does not mean it was never used. Windows only keeps a few weeks of history.' })</p>" }
+    } else { $detail += "<h3>Programs that used it</h3><p>The report did not find any. $(if ($usageError) { 'That does not mean it was never used, because this report could not read the full history.' } else { 'That does not mean it was never used. Windows only keeps this history for a short time.' })</p>" }
     $may = @($allowed[$id] | Where-Object { $_ } | Sort-Object -Unique)
     if ($may -and $id -in 'webcam', 'microphone', 'location') { $detail += "<h3>Store apps that have permission</h3><p>$(ConvertTo-SafeHtml ($may -join ', '))</p>" }
     $facts = @()
@@ -879,7 +879,7 @@ $resourceCards = @(foreach ($id in $resourceIds) {
     Get-Card (Get-ResourceName $id) $(if ($id -eq 'webcam' -and -not $cameraRead) { 'The report could not read the camera log' } else { 'Used by programs' }) ($facts -join '<br>') $detail
 })
 Add-Tab 'CAMERA AND MIC' $resourceCards.Count ('<p>See which programs used your camera, microphone, location and more. Click a card to see each time. The report does not know what was seen or recorded.</p>' +
-    $(if ($usageError) { "<p class='note'><b>The report could not read the full history.</b> $(if ($isAdmin) { ConvertTo-SafeHtml $usageError } else { 'Run the report as administrator to see it.' }) For now you only see the last use of each program. On newer versions of Windows, this list can be old.</p>" } else { '<p>Windows keeps every use for about 30 days. It keeps the last use of each program for longer.</p>' }) +
+    $(if ($usageError) { "<p class='note'><b>The report could not read the full history.</b> $(if ($isAdmin) { ConvertTo-SafeHtml $usageError } else { 'Run the report as administrator to see it.' }) For now you only see the last use of each program. On newer versions of Windows, this list can be old.</p>" } else { '<p>Windows only keeps every use for a short time. This can be about a week, or a few weeks. It keeps the last use of each program for longer.</p>' }) +
     (Get-Cards $resourceCards) + '<h2>To stop a program</h2><p>Open <b>Settings</b>, <b>Privacy &amp; security</b>, then <b>Camera</b>, <b>Microphone</b> or <b>Location</b>, and turn the program off.</p>')
 
 function Get-Port($Port) { if ($portNames[[int]$Port]) { $portNames[[int]$Port] } else { "$Port" } }

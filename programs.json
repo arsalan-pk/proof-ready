@@ -1,0 +1,410 @@
+{
+  "svchost": {
+    "what": "Service Host. Windows runs many of its background services inside this program, such as networking, updates and sound. Seeing dozens of them is normal. The real file is in C:\\Windows\\System32.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "lsass": {
+    "what": "Local Security Authority. It checks your password or PIN when you sign in and handles security rules. Attackers like to target it, so Windows protects it.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "LsaIso": {
+    "what": "Works with lsass. It keeps sign-in secrets in an isolated area that other programs cannot read.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "csrss": {
+    "what": "Client Server Runtime. A basic part of Windows that supports programs and console windows. Two or more are normal.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "services": {
+    "what": "Service Control Manager. It starts, stops and watches all Windows services.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "wininit": {
+    "what": "Windows Start-Up. It runs when the PC starts and launches services and lsass.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "smss": {
+    "what": "Session Manager. One of the first programs Windows starts; it prepares your sign-in session.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "winlogon": {
+    "what": "Handles signing in, signing out and locking the screen.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "System": {
+    "what": "The core of Windows (the kernel) and its drivers. It has no normal program file.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "Registry": {
+    "what": "Keeps the Windows registry, where settings are stored, in memory. It has no normal program file.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "Secure System": {
+    "what": "The protected area Windows uses to isolate security secrets. It has no normal program file.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "Memory Compression": {
+    "what": "Windows squeezes data that is not being used so that more fits in memory. A large number means memory is under pressure. It has no normal program file.",
+    "close": "No. Close large programs instead, and it shrinks by itself."
+  },
+  "dwm": {
+    "what": "Desktop Window Manager. It draws your windows, transparency and animations on the screen.",
+    "close": "No. It is a core part of Windows. Ending it can crash or restart the PC."
+  },
+  "explorer": {
+    "what": "Windows Explorer: the desktop, taskbar, Start button and File Explorer windows.",
+    "close": "You can restart it from Task Manager if the taskbar is stuck. Do not leave it closed."
+  },
+  "fontdrvhost": {
+    "what": "Loads fonts in a protected space, so a bad font file cannot harm Windows.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "conhost": {
+    "what": "Shows the text window for command-line programs such as cmd and PowerShell. One runs for each of them.",
+    "close": "It closes by itself when its command-line program closes."
+  },
+  "sihost": {
+    "what": "Shell Infrastructure Host. Runs parts of the desktop, such as the Start menu and notifications.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "ShellHost": {
+    "what": "Shows parts of the Windows desktop, such as taskbar panels, quick settings and the calendar.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "ShellExperienceHost": {
+    "what": "Shows parts of the Windows desktop, such as taskbar panels, quick settings and the calendar.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "StartMenuExperienceHost": {
+    "what": "Shows the Start menu.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "SearchHost": {
+    "what": "Shows the Windows Search box and its results.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "SearchIndexer": {
+    "what": "Makes the index of your files, so Windows Search is fast.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "SearchProtocolHost": {
+    "what": "Makes the index of your files, so Windows Search is fast.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "TextInputHost": {
+    "what": "Runs the touch keyboard, emoji panel and clipboard history.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "ctfmon": {
+    "what": "Supports typing: keyboard languages, handwriting and other input methods.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "RuntimeBroker": {
+    "what": "Checks the permissions of apps, for example whether one may use your files or camera. Several are normal.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "taskhostw": {
+    "what": "Runs Windows background tasks that are stored as library files.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "WmiPrvSE": {
+    "what": "Gives information about the PC to other programs. This report uses it too.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "WUDFHost": {
+    "what": "Runs hardware drivers in a separate space, so a faulty one does not crash Windows.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "audiodg": {
+    "what": "Windows audio engine. It processes sound and sound effects.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "spoolsv": {
+    "what": "Print Spooler. It sends documents to printers.",
+    "close": "Leave it if you print. It uses little memory."
+  },
+  "LockApp": {
+    "what": "Shows the lock screen picture and clock.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "wlanext": {
+    "what": "Extra support for your Wi-Fi card.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "vmcompute": {
+    "what": "Runs virtual machines and containers. WSL and Docker need it.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "wslservice": {
+    "what": "Windows Subsystem for Linux: runs Linux on Windows.",
+    "close": "Leave it if you use WSL or Docker."
+  },
+  "UserOOBEBroker": {
+    "what": "Supports Windows setup and welcome screens.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "DataExchangeHost": {
+    "what": "Supports drag and drop and data sharing between apps.",
+    "close": "Leave it. Windows starts it when needed and will usually start it again."
+  },
+  "CrossDeviceService": {
+    "what": "Connects Windows with your phone and other devices.",
+    "close": "Leave it, or turn off mobile device access in Settings if you do not use it."
+  },
+  "CrossDeviceResume": {
+    "what": "Connects Windows with your phone and other devices.",
+    "close": "Leave it, or turn off mobile device access in Settings if you do not use it."
+  },
+  "PhoneExperienceHost": {
+    "what": "Phone Link: shows your phone's messages, calls and photos on the PC.",
+    "close": "Yes, if you do not use Phone Link."
+  },
+  "WidgetBoard": {
+    "what": "Windows widgets: news, weather and similar cards.",
+    "close": "Yes. You can also turn Widgets off in Settings, Personalization, Taskbar."
+  },
+  "WidgetService": {
+    "what": "Windows widgets: news, weather and similar cards.",
+    "close": "Yes. You can also turn Widgets off in Settings, Personalization, Taskbar."
+  },
+  "MicrosoftStartFeedProvider": {
+    "what": "Windows widgets: news, weather and similar cards.",
+    "close": "Yes. You can also turn Widgets off in Settings, Personalization, Taskbar."
+  },
+  "MsMpEng": {
+    "what": "The main Microsoft Defender antivirus program. It scans files, so it sometimes uses more CPU.",
+    "close": "No. It protects your PC, and Windows blocks it from being stopped."
+  },
+  "NisSrv": {
+    "what": "The part of Microsoft Defender that checks network traffic for attacks.",
+    "close": "No. It protects your PC, and Windows blocks it from being stopped."
+  },
+  "MpDefenderCoreService": {
+    "what": "A core service of Microsoft Defender.",
+    "close": "No. It protects your PC, and Windows blocks it from being stopped."
+  },
+  "SecurityHealthService": {
+    "what": "Reports the security status of your PC to the Windows Security app.",
+    "close": "No. It protects your PC, and Windows blocks it from being stopped."
+  },
+  "SecurityHealthSystray": {
+    "what": "The small Windows Security shield icon near the clock.",
+    "close": "Leave it. It shows security alerts."
+  },
+  "chrome": {
+    "what": "Google Chrome web browser. It runs a separate process for tabs and extensions, so many are normal.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "msedge": {
+    "what": "Microsoft Edge web browser. It can stay in the background after you close it.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "msedgewebview2": {
+    "what": "Edge WebView2. Other apps use it to show web content inside their windows.",
+    "close": "Close the app that uses it instead."
+  },
+  "claude": {
+    "what": "Claude, the AI assistant by Anthropic, or its Claude Code part.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "cowork-svc": {
+    "what": "A background service of the Claude desktop app.",
+    "close": "It belongs to Claude. Leave it while you use Claude."
+  },
+  "chrome-native-host": {
+    "what": "Connects the Claude desktop app with its Chrome extension.",
+    "close": "It closes with Chrome or Claude."
+  },
+  "Code": {
+    "what": "Visual Studio Code, a code editor. Extensions add more processes.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "copilot-runtime": {
+    "what": "GitHub Copilot, the AI coding helper, used by a code editor.",
+    "close": "It closes with the editor that uses it."
+  },
+  "OpenConsole": {
+    "what": "Runs terminal windows inside apps such as VS Code or Windows Terminal.",
+    "close": "It closes with its terminal."
+  },
+  "powershell": {
+    "what": "A command-line window that runs commands and scripts. Sometimes another program starts it in the background.",
+    "close": "Yes, if you started it and its work is finished. If you do not know why it runs, find out first."
+  },
+  "cmd": {
+    "what": "A command-line window that runs commands and scripts. Sometimes another program starts it in the background.",
+    "close": "Yes, if you started it and its work is finished. If you do not know why it runs, find out first."
+  },
+  "java": {
+    "what": "Runs programs written in Java. On a developer PC it is often Android or Gradle building an app.",
+    "close": "Yes, when no build or Java app is running."
+  },
+  "python": {
+    "what": "Runs programs written in Python, for example your own project servers.",
+    "close": "Yes, if you know which script it runs and no longer need it."
+  },
+  "python3": {
+    "what": "Runs programs written in Python, for example your own project servers.",
+    "close": "Yes, if you know which script it runs and no longer need it."
+  },
+  "py": {
+    "what": "Runs programs written in Python, for example your own project servers.",
+    "close": "Yes, if you know which script it runs and no longer need it."
+  },
+  "node": {
+    "what": "Runs JavaScript programs, for example website development servers.",
+    "close": "Yes, if you know which project it runs and no longer need it."
+  },
+  "postgres": {
+    "what": "PostgreSQL database server. It uses one process for each connection and task, so several are normal.",
+    "close": "Not with Task Manager, because work can be lost. Stop its service instead, and only if no project uses it."
+  },
+  "pg_ctl": {
+    "what": "Starts and stops the PostgreSQL database server.",
+    "close": "Leave it while PostgreSQL is running."
+  },
+  "WhatsApp.Root": {
+    "what": "WhatsApp for Windows.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "WhatsApp": {
+    "what": "WhatsApp for Windows.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "OneDrive": {
+    "what": "Microsoft OneDrive. It copies your files to Microsoft's cloud.",
+    "close": "Yes, but your files stop syncing until you open it again."
+  },
+  "OneDrive.Sync.Service": {
+    "what": "Microsoft OneDrive. It copies your files to Microsoft's cloud.",
+    "close": "Yes, but your files stop syncing until you open it again."
+  },
+  "Lightshot": {
+    "what": "A screenshot tool.",
+    "close": "Yes. Save your work, then close it normally."
+  },
+  "NVDisplay.Container": {
+    "what": "NVIDIA graphics card driver service.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "igfxEM": {
+    "what": "Intel graphics driver and its settings.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "igfxext": {
+    "what": "Intel graphics driver and its settings.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "igfxCUIService": {
+    "what": "Intel graphics driver and its settings.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "IntelGraphicsSoftware.Service": {
+    "what": "Intel graphics driver and its settings.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "IntelGraphicsSoftware.Service.Graphics": {
+    "what": "Intel graphics driver and its settings.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "IntelCpHDCPSvc": {
+    "what": "Intel content protection. It lets protected video, such as films, play.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "IntelCpHeciSvc": {
+    "what": "Intel content protection. It lets protected video, such as films, play.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "PresentMonService": {
+    "what": "Measures graphics performance, such as frames per second, for Intel graphics software.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KillerNetworkService": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KAPS": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KAPSService": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KNDBWM": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KNDBWMService": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "KillerAnalyticsService": {
+    "what": "Software for the Killer network card in your PC.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "RtkAudUService64": {
+    "what": "Realtek sound driver service.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "ThunderboltService": {
+    "what": "Supports devices connected through the Thunderbolt port.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "TbtP2pShortcutService": {
+    "what": "Supports devices connected through the Thunderbolt port.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "GoodixSessionService": {
+    "what": "Service of a Goodix device, usually the fingerprint reader or touchpad.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "RstMwService": {
+    "what": "Intel Rapid Storage Technology: supports your disks.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "LMS": {
+    "what": "Part of the Intel Management Engine software, used to manage the hardware.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "WMIRegistrationService": {
+    "what": "Part of the Intel Management Engine software, used to manage the hardware.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "jhi_service": {
+    "what": "Intel Dynamic Application Loader. It supports security features in the Intel chip.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "aesm_service": {
+    "what": "Intel SGX service. It supports protected areas in the processor.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "esif_uf": {
+    "what": "Intel power and temperature control. It helps to keep the PC cool.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "ipf_uf": {
+    "what": "Intel power and temperature control. It helps to keep the PC cool.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "ipfsvc": {
+    "what": "Intel power and temperature control. It helps to keep the PC cool.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "PowerMgr": {
+    "what": "A power management program from the PC maker.",
+    "close": "Leave it. It supports your hardware and uses little memory."
+  },
+  "smartscreen": {
+    "what": "Microsoft Defender SmartScreen. It checks apps and downloads before you open them and warns about dangerous ones.",
+    "close": "Leave it. It protects your PC and closes by itself when it is not needed."
+  },
+  "elevation_service": {
+    "what": "A helper of a web browser such as Edge or Chrome. It does tasks that need administrator rights, for example repairing updates.",
+    "close": "Leave it. It closes by itself when its work is finished."
+  },
+  "WmiApSrv": {
+    "what": "WMI Performance Adapter. It gives performance numbers to other programs. This report starts it when it measures memory.",
+    "close": "Leave it. It closes by itself."
+  }
+}

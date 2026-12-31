@@ -1,0 +1,29 @@
+# Checks the PowerShell scripts, which CodeQL cannot read. Errors fail the check; warnings are only shown.
+name: PowerShell analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  psscriptanalyzer:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -RequiredVersion 1.25.0 -Scope CurrentUser -Force
+          Import-Module PSScriptAnalyzer -RequiredVersion 1.25.0
+          $found = @(Invoke-ScriptAnalyzer -Path . -Recurse -Severity ParseError, Error, Warning)
+          $found | Format-Table Severity, ScriptName, Line, RuleName, Message -Wrap | Out-String -Width 200
+          $errors = @($found | Where-Object Severity -in 'ParseError', 'Error')
+          Write-Host "$($errors.Count) errors, $($found.Count - $errors.Count) warnings"
+          if ($errors) { exit 1 }

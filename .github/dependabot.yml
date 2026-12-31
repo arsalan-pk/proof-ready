@@ -1,0 +1,10 @@
+# The project uses no packages (no npm, pip, Composer...). Only the GitHub Actions need updates.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']

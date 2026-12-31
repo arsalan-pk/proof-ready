@@ -1,0 +1,32 @@
+# Private: reports show programs, files, websites and sign-ins of a real computer
+reports/
+pc-report-*.html
+forensic-report-*.html
+*.evtx
+
+# Made or downloaded by the scripts
+test-program/
+bad-sites.txt
+
+# Secrets
+.env
+.env.*
+!.env.example
+auth.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+
+# Databases, backups and logs
+*.sqlite
+*.db
+/backups/
+/logs/
+
+# Packages and build results (not used today)
+node_modules/
+vendor/
+dist/
+build/

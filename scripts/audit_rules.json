@@ -1,0 +1,25 @@
+{
+  "names": [
+    { "rule": "Real report of a computer", "level": "ERROR", "regex": "(?i)(^|/)reports/|(^|/)(pc|forensic)-report-[^/]*\\.html$" },
+    { "rule": "Windows event log", "level": "ERROR", "regex": "(?i)\\.(evtx?|etl)$" },
+    { "rule": "Environment file", "level": "ERROR", "regex": "(?i)(^|/)\\.env(?!\\.example$)(\\.[^/]*)?$" },
+    { "rule": "Key or certificate file", "level": "ERROR", "regex": "(?i)\\.(pem|key|p12|pfx|jks|keystore|ppk|kdbx)$|(^|/)id_(rsa|dsa|ecdsa|ed25519)$" },
+    { "rule": "Login file", "level": "ERROR", "regex": "(?i)(^|/)(auth\\.json|credentials(\\.json)?|\\.npmrc|\\.pypirc|\\.netrc|\\.git-credentials)$" },
+    { "rule": "Database or memory dump", "level": "ERROR", "regex": "(?i)\\.(sqlite3?|db|mdb|accdb|dmp|bak)$" },
+    { "rule": "Log, shortcut or archive", "level": "WARNING", "regex": "(?i)\\.(log|lnk|zip|7z|rar|tar|gz)$|(^|/)(logs|backups)/" }
+  ],
+  "content": [
+    { "rule": "Private key", "level": "ERROR", "regex": "-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----" },
+    { "rule": "GitHub token", "level": "ERROR", "regex": "\\bgh[pousr]_[A-Za-z0-9]{36,}|\\bgithub_pat_[A-Za-z0-9_]{50,}" },
+    { "rule": "AWS access key", "level": "ERROR", "regex": "\\b(?:AKIA|ASIA)[A-Z0-9]{16}\\b" },
+    { "rule": "Google API key", "level": "ERROR", "regex": "\\bAIza[0-9A-Za-z_-]{35}" },
+    { "rule": "Slack token", "level": "ERROR", "regex": "\\bxox[abeoprs]-[0-9A-Za-z-]{10,}" },
+    { "rule": "Stripe live key", "level": "ERROR", "regex": "\\b[sr]k_live_[0-9A-Za-z]{16,}" },
+    { "rule": "AI service key", "level": "ERROR", "regex": "\\bsk-(?:ant-|proj-)?[A-Za-z0-9_-]{20,}" },
+    { "rule": "Database address with password", "level": "ERROR", "regex": "(?i)\\b(?:postgres(?:ql)?|mysql|mongodb(?:\\+srv)?|rediss?|amqps?|mssql)://[^\\s:@/]*:[^\\s@/]+@" },
+    { "rule": "Possible password or key in the text", "level": "WARNING", "regex": "(?i)(?:password|passwd|secret|api[_-]?key|(?:access|auth)[_-]?token)[\"']?\\s*[:=]\\s*[\"'][^\"'\\s$<>{}%]{8,}[\"']|^\\s*(?:export\\s+)?[A-Z0-9_]*(?:PASSWORD|SECRET|API_KEY|TOKEN)[A-Z0-9_]*=[^\\s\"'$<>{}%]{8,}" },
+    { "rule": "Windows user folder", "level": "WARNING", "regex": "(?i)\\b[a-z]:[\\\\/]+Users[\\\\/]+(?!(?:Public|Default|All Users|Name|You|YourName|User|UserName)\\b)[a-z0-9][^\\\\/\\s\"'<>|:*?$%{}()\\[\\]]*" },
+    { "rule": "Windows account number (SID)", "level": "WARNING", "regex": "\\bS-1-5-21-\\d{6,}-\\d{6,}-\\d{6,}" },
+    { "rule": "Email address", "level": "WARNING", "regex": "(?i)\\b(?!git@|noreply@)[a-z0-9._%+-]+@(?!example\\.|users\\.noreply\\.)[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}\\b" }
+  ]
+}
